@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>参謀本部KPIシミュレーター</title>
+  <style>
+    /* Reset and base document styling without external links */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background-color: #f2f7e8;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #f2f7e8;
+      color: #1f2937;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Main paper ledger layout */
+    .ledger-container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.25rem 0.9rem 2.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .ledger-container {
+        padding: 2rem 1.5rem 3rem;
+      }
+    }
+
+    .paper-card {
+      background-color: #ffffff;
+      border: 1px solid #c5d3b2;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(59, 82, 44, 0.06);
+    }
+
+    /* Header block */
+    .ledger-header {
+      padding: 1.35rem 1.25rem;
+      margin-bottom: 1.25rem;
+      border-top: 5px solid #3b522c;
+    }
+
+    @media (min-width: 640px) {
+      .ledger-header {
+        padding: 1.6rem 1.85rem;
+      }
+    }
+
+    .header-flex {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    @media (min-width: 820px) {
+      .header-flex {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+
+    .doc-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #3b522c;
+      background-color: #edf4e2;
+      border: 1px solid #b8c9a3;
+      border-radius: 9999px;
+      padding: 0.2rem 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #1c2915;
+      letter-spacing: 0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .doc-title {
+        font-size: 1.7rem;
+      }
+    }
+
+    .doc-lead {
+      margin: 0.35rem 0 0;
+      font-size: 0.875rem;
+      color: #4b5563;
+    }
+
+    /* Preset and action buttons */
+    .preset-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn-ledger {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #293a1e;
+      background-color: #f4f8ec;
+      border: 1px solid #b2c49b;
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-ledger:hover {
+      background-color: #e4eed4;
+      border-color: #556b2f;
+    }
+
+    .btn-ledger:active {
+      transform: translateY(1px);
+    }
+
+    .btn-ledger-dark {
+      background-color: #3b522c;
+      color: #ffffff;
+      border-color: #2d4021;
+    }
+
+    .btn-ledger-dark:hover {
+      background-color: #4d693a;
+      border-color: #2d4021;
+    }
+
+    /* Advisory & Lead Opinion Leader Panel */
+    .advisory-section {
+      margin-top: 1.15rem;
+      padding-top: 1.05rem;
+      border-top: 1px dashed #c5d3b2;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .advisory-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .group-caption {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .office-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.75rem;
+      background-color: #f4f8ec;
+      border: 1px solid #bdcca9;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #1f2937;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .office-toggle input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: #3b522c;
+      cursor: pointer;
+    }
+
+    .opinion-leader-box {
+      background-color: #f6faef;
+      border: 1px solid #b8c9a3;
+      border-left: 4px solid #556b2f;
+      border-radius: 0.85rem;
+      padding: 0.9rem 1.05rem;
+    }
+
+    .opinion-header-line {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #2f4322;
+      margin-bottom: 0.3rem;
+    }
+
+    .opinion-body-line {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #374151;
+    }
+
+    .opinion-svoo-note {
+      margin: 0.4rem 0 0;
+      padding-top: 0.4rem;
+      border-top: 1px solid #dce6ce;
+      font-size: 0.8125rem;
+      color: #3b522c;
+      font-weight: 600;
+    }
+
+    /* Overall Summary Bar */
+    .overall-bar {
+      padding: 0.95rem 1.35rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .overall-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #293a1e;
+    }
+
+    .overall-readout {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .overall-points {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1c2915;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Three-column Division Grid */
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.35rem;
+    }
+
+    @media (min-width: 920px) {
+      .divisions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .division-card {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.2s ease;
+    }
+
+    .division-card.is-absent {
+      opacity: 0.58;
+      border-style: dashed;
+    }
+
+    .division-head {
+      padding-bottom: 0.8rem;
+      margin-bottom: 0.95rem;
+      border-bottom: 1px solid #dce6ce;
+    }
+
+    .division-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .division-title {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #1c2915;
+    }
+
+    .division-key-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #3b522c;
+      background-color: #edf4e2;
+      border: 1px solid #c5d3b2;
+      border-radius: 0.5rem;
+      padding: 0.15rem 0.55rem;
+    }
+
+    .division-equiv {
+      margin: 0.25rem 0 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #556b2f;
+    }
+
+    .division-sub {
+      margin: 0.15rem 0 0;
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    /* KPI Slider Items */
+    .kpi-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .kpi-box {
+      background-color: #f6faef;
+      border: 1px solid #d2dfc0;
+      border-radius: 0.85rem;
+      padding: 0.8rem 0.85rem;
+    }
+
+    .kpi-article-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #3b522c;
+      background-color: #e4eed4;
+      border-radius: 0.4rem;
+      padding: 0.08rem 0.45rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .kpi-title {
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: #1f2937;
+    }
+
+    .kpi-score-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #293a1e;
+      background-color: #ffffff;
+      border: 1px solid #bdcca9;
+      border-radius: 0.5rem;
+      padding: 0.15rem 0.48rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].ledger-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: #d5e4be;
+      border: 1px solid #b2c49b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].ledger-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background: #3b522c;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(28, 41, 21, 0.3);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].ledger-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+      background: #556b2f;
+    }
+
+    input[type="range"].ledger-slider::-moz-range-thumb {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background: #3b522c;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(28, 41, 21, 0.3);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].ledger-slider::-moz-range-thumb:hover {
+      transform: scale(1.08);
+      background: #556b2f;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: #6b7280;
+      margin-top: 0.25rem;
+      padding: 0 0.15rem;
+    }
+
+    /* Division Score Footer */
+    .division-foot {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid #dce6ce;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .raw-points-label {
+      display: block;
+      font-size: 0.76rem;
+      color: #4b5563;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .converted-points-label {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1c2915;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Rank Badges */
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3rem;
+      height: 2.5rem;
+      padding: 0 0.75rem;
+      border-radius: 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      border: 1px solid transparent;
+    }
+
+    .rank-S {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .rank-A {
+      background-color: #dcfce7;
+      color: #166534;
+      border-color: #22c55e;
+    }
+
+    .rank-B {
+      background-color: #e0f2fe;
+      color: #075985;
+      border-color: #38bdf8;
+    }
+
+    .rank-C {
+      background-color: #f3f4f6;
+      color: #374151;
+      border-color: #9ca3af;
+    }
+
+    .rank-D {
+      background-color: #ffedd5;
+      color: #9a3412;
+      border-color: #fb923c;
+    }
+
+    .rank-E {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-color: #f87171;
+    }
+
+    /* SVOO 9 Articles Ledger Table Section */
+    .svoo-panel {
+      padding: 1.25rem 1.25rem 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .svoo-panel {
+        padding: 1.4rem 1.65rem;
+      }
+    }
+
+    .svoo-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .svoo-heading {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #1c2915;
+    }
+
+    .svoo-caption {
+      margin: 0.2rem 0 0;
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #b8c9a3;
+      border-radius: 0.75rem;
+    }
+
+    .svoo-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    .svoo-table thead th {
+      background-color: #556b2f;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.68rem 0.6rem;
+      border-bottom: 2px solid #3b522c;
+      white-space: nowrap;
+    }
+
+    .svoo-table tbody tr:nth-child(odd) {
+      background-color: #cdeca8;
+    }
+
+    .svoo-table tbody tr:nth-child(even) {
+      background-color: #f8faf5;
+    }
+
+    .svoo-table tbody td {
+      padding: 0.6rem 0.6rem;
+      border-bottom: 1px solid #c5d3b2;
+      color: #1f2937;
+    }
+
+    .svoo-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .svoo-col-num {
+      font-weight: 800;
+      width: 3.5rem;
+      border-right: 2px solid #6b8e23;
+    }
+
+    .svoo-col-s {
+      font-weight: 800;
+    }
+
+    .svoo-col-kpi {
+      font-weight: 700;
+      color: #293a1e;
+      text-align: left;
+      padding-left: 0.85rem;
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    /* Footer */
+    .ledger-footer {
+      padding: 1rem 1.35rem;
+      font-size: 0.78rem;
+      color: #4b5563;
+    }
+
+    .footer-flex {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 780px) {
+      .footer-flex {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ledger-container">
+    <!-- Document Header & Controls -->
+    <header class="paper-card ledger-header">
+      <div class="header-flex">
+        <div>
+          <span class="doc-badge">GENERAL STAFF KPI &amp; SVOO GOVERNANCE LEDGER</span>
+          <h1 class="doc-title">参謀本部KPIシミュレーター</h1>
+          <p class="doc-lead">
+            「参謀本部の9箇条（SVOO設計表）」に基づく3官職・9指標のスライダー検証および筆頭ご意見番の助言シミュレーター
+          </p>
+        </div>
+
+        <div class="preset-controls" aria-label="一括プリセット操作">
+          <button type="button" id="btnPreset1" class="btn-ledger">全項目 1</button>
+          <button type="button" id="btnPreset3" class="btn-ledger">全項目 3</button>
+          <button type="button" id="btnPreset4" class="btn-ledger">全項目 4</button>
+          <button type="button" id="btnPreset5" class="btn-ledger">全項目 5</button>
+        </div>
+      </div>
+
+      <!-- Lead Opinion Leader & Priority Controls -->
+      <div class="advisory-section">
+        <div class="advisory-top-bar">
+          <div class="status-group">
+            <span class="group-caption">在任・健在状況（官職）：</span>
+            <label class="office-toggle" for="chkChief">
+              <input type="checkbox" id="chkChief" checked="checked" />
+              <span>総監</span>
+            </label>
+            <label class="office-toggle" for="chkDeputyChief">
+              <input type="checkbox" id="chkDeputyChief" checked="checked" />
+              <span>副総監</span>
+            </label>
+            <label class="office-toggle" for="chkAssistantChief">
+              <input type="checkbox" id="chkAssistantChief" checked="checked" />
+              <span>総監補</span>
+            </label>
+          </div>
+
+          <button type="button" id="btnTogglePriority" class="btn-ledger btn-ledger-dark">
+            助言優先順位を切替（現在：総監 → 副総監 → 総監補）
+          </button>
+        </div>
+
+        <div class="opinion-leader-box" role="status" aria-live="polite">
+          <div id="opinionOrderDisplay" class="opinion-header-line"></div>
+          <p id="opinionAdviceDisplay" class="opinion-body-line"></p>
+          <p id="opinionSvooDisplay" class="opinion-svoo-note"></p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Overall Summary Bar -->
+    <section class="paper-card overall-bar" aria-label="参謀本部 総合評価">
+      <span class="overall-label">参謀本部 総合平均スコア（3官職平均）</span>
+      <div class="overall-readout">
+        <span id="overallScoreDisplay" class="overall-points">50.0 点</span>
+        <span id="overallRankDisplay" class="rank-pill rank-D">D</span>
+      </div>
+    </section>
+
+    <!-- 3 Divisions Simulator Grid -->
+    <main id="divisionsGrid" class="divisions-grid"></main>
+
+    <!-- SVOO 9 Articles Ledger Table -->
+    <section class="paper-card svoo-panel" aria-label="参謀本部の9箇条（SVOO設計表）">
+      <div class="svoo-header-bar">
+        <div>
+          <h2 class="svoo-heading">参謀本部の9箇条（SVOO設計表）</h2>
+          <p class="svoo-caption">第4文型（主語S ＋ 述語V ＋ 間接目的語O_1 ＋ 直接目的語O_2）とKPI指標の対応一覧</p>
+        </div>
+        <button type="button" id="btnToggleTable" class="btn-ledger">設計表を折りたたむ</button>
+      </div>
+
+      <div id="svooTableWrapper" class="table-scroll-wrap">
+        <table class="svoo-table">
+          <thead>
+            <tr>
+              <th>第n条</th>
+              <th>主語S</th>
+              <th>述語V</th>
+              <th>間接目的語O_1</th>
+              <th>直接目的語O_2</th>
+              <th>対応KPI（スライダー指標）</th>
+            </tr>
+          </thead>
+          <tbody id="svooTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Scoring Formula & Rank Legend -->
+    <footer class="paper-card ledger-footer">
+      <div class="footer-flex">
+        <div>
+          換算式：スライダー入力値（1〜5）から 1 を引いた素点（0〜4）を官職ごとに合計（最大12点）し、<strong>素点合計 × (100 ÷ 12)</strong> で100点換算。
+        </div>
+        <div>
+          ランク判定：<strong>S</strong>（90以上） / <strong>A</strong>（80以上） / <strong>B</strong>（70以上） / <strong>C</strong>（60以上） / <strong>D</strong>（40以上） / <strong>E</strong>（40未満）
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Build the 9 SVOO Articles using explicit constructors without literal shortcuts
+      const ARTICLES = new Array();
+
+      function createArticle(num, divisionCode, subjectS, verbV, indirectO1, directO2, kpiLabel) {
+        const item = new Object();
+        item.articleNumber = Number(num);
+        item.divisionCode = String(divisionCode);
+        item.subjectS = String(subjectS);
+        item.verbV = String(verbV);
+        item.indirectO1 = String(indirectO1);
+        item.directO2 = String(directO2);
+        item.kpiLabel = String(kpiLabel);
+        return item;
+      }
+
+      ARTICLES.push(createArticle(1, 'chief', '総監', '伝える', '設備', '不備の対策', '準備不足の少なさ'));
+      ARTICLES.push(createArticle(2, 'chief', '総監', '伝える', '費用対効果', '効率低下の対策', '費用対効果の無駄の少なさ'));
+      ARTICLES.push(createArticle(3, 'chief', '総監', '伝える', '士気', '倦怠の対策', '倦怠の少なさ'));
+      ARTICLES.push(createArticle(4, 'deputyChief', '副総監', '伝える', '人員配置', '過失の対策', '人員配置による過失の少なさ'));
+      ARTICLES.push(createArticle(5, 'deputyChief', '副総監', '伝える', '予算', '横領の対策', '横領頻度の少なさ'));
+      ARTICLES.push(createArticle(6, 'deputyChief', '副総監', '伝える', '組織設計', '無駄な工程の対策', '組織設計の無駄の少なさ'));
+      ARTICLES.push(createArticle(7, 'assistantChief', '総監補', '伝える', '戦略策定', '計画破綻の対策', '計画破綻の少なさ'));
+      ARTICLES.push(createArticle(8, 'assistantChief', '総監補', '伝える', '利害対立', '争点の対策', '利害対立の少なさ'));
+      ARTICLES.push(createArticle(9, 'assistantChief', '総監補', '伝える', '広報', '誤解対策', '誤解の少なさ'));
+
+      // Build the 3 Divisions metadata
+      const DIVISIONS = new Array();
+
+      function createDivision(code, title, rankEquiv, subtitle) {
+        const div = new Object();
+        div.code = String(code);
+        div.title = String(title);
+        div.rankEquiv = String(rankEquiv);
+        div.subtitle = String(subtitle);
+        div.articles = new Array();
+        let idx = 0;
+        while (idx < ARTICLES.length) {
+          if (ARTICLES[idx].divisionCode === div.code) {
+            div.articles.push(ARTICLES[idx]);
+          }
+          idx = idx + 1;
+        }
+        return div;
+      }
+
+      DIVISIONS.push(createDivision('chief', '総監', 'CGS/CNS/CAS/CDSの大将相当', '設備・費用対効果・士気'));
+      DIVISIONS.push(createDivision('deputyChief', '副総監', 'DCGS/DCNS/DCAS/DCDSの中将相当', '人員配置・予算・組織設計'));
+      DIVISIONS.push(createDivision('assistantChief', '総監補', 'ACGS/ACNS/ACAS/ACDSの少将相当', '戦略策定・利害対立・広報'));
+
+      // Application state container
+      const state = new Object();
+      state.scores = new Object();
+      state.active = new Object();
+      state.reversePriority = Boolean(false);
+      state.tableCollapsed = Boolean(false);
+
+      // Initialize default slider values to 3 (raw score 2) and active status to true
+      let dInit = 0;
+      while (dInit < DIVISIONS.length) {
+        const code = DIVISIONS[dInit].code;
+        state.scores[code] = new Array(Number(3), Number(3), Number(3));
+        state.active[code] = Boolean(true);
+        dInit = dInit + 1;
+      }
+
+      // Determine rank letter from 100-point converted score
+      function determineRank(score100) {
+        if (score100 >= 90) {
+          return 'S';
+        }
+        if (score100 >= 80) {
+          return 'A';
+        }
+        if (score100 >= 70) {
+          return 'B';
+        }
+        if (score100 >= 60) {
+          return 'C';
+        }
+        if (score100 >= 40) {
+          return 'D';
+        }
+        return 'E';
+      }
+
+      // Format numeric value to 1 decimal place string without template literals
+      function formatScoreText(num) {
+        const rounded = Math.round(num * 10) / 10;
+        let str = String(rounded);
+        if (str.indexOf('.') === -1) {
+          str = str + '.0';
+        }
+        return str;
+      }
+
+      // Evaluate a single division's raw sum, 100-point score, rank, and weakest article
+      function evaluateDivision(divObj) {
+        const values = state.scores[divObj.code];
+        let rawSum = 0;
+        let weakestIndex = 0;
+        let lowestSliderVal = values[0];
+
+        let i = 0;
+        while (i < values.length) {
+          const val = values[i];
+          const rawPt = val - 1;
+          rawSum = rawSum + rawPt;
+          if (val < lowestSliderVal) {
+            lowestSliderVal = val;
+            weakestIndex = i;
+          }
+          i = i + 1;
+        }
+
+        const rawConverted = rawSum * (100 / 12);
+        const convertedScore = Math.round(rawConverted * 10) / 10;
+        const rank = determineRank(convertedScore);
+
+        const summary = new Object();
+        summary.code = divObj.code;
+        summary.title = divObj.title;
+        summary.rawSum = rawSum;
+        summary.convertedScore = convertedScore;
+        summary.rank = rank;
+        summary.weakestArticle = divObj.articles[weakestIndex];
+        summary.weakestValue = lowestSliderVal;
+        return summary;
+      }
+
+      // Generate advisory message from the Lead Opinion Leader (筆頭ご意見番)
+      function buildLeaderAdvice(evalSummary) {
+        const art = evalSummary.weakestArticle;
+        const head = '【筆頭ご意見番：' + evalSummary.title + '（' + formatScoreText(evalSummary.convertedScore) + '点 / ' + evalSummary.rank + '判定）】 ';
+
+        if (evalSummary.rank === 'S') {
+          return head + '全指標が極めて高い水準で安定しています。現在の予防体制を維持しつつ、突発事態への余力を確保してください。';
+        }
+        if (evalSummary.rank === 'A') {
+          return head + '良好な統治状態です。さらに盤石にするには、第' + String(art.articleNumber) + '条の「' + art.kpiLabel + '」（現在値 ' + String(evalSummary.weakestValue) + '）を底上げしてください。';
+        }
+        if (evalSummary.rank === 'B') {
+          return head + '概ね健全ですが、局所的な緩みが見えます。第' + String(art.articleNumber) + '条の「' + art.kpiLabel + '」（現在値 ' + String(evalSummary.weakestValue) + '）の点検を推奨します。';
+        }
+        if (evalSummary.rank === 'C') {
+          return head + '許容ラインの下限です。第' + String(art.articleNumber) + '条の「' + art.kpiLabel + '」（現在値 ' + String(evalSummary.weakestValue) + '）を放置すると他の領域へ波及します。';
+        }
+        if (evalSummary.rank === 'D') {
+          return head + '警戒水準に入っています。最優先で第' + String(art.articleNumber) + '条の「' + art.kpiLabel + '」（現在値 ' + String(evalSummary.weakestValue) + '）の是正に着手してください。';
+        }
+        return head + '危機的状況です。第' + String(art.articleNumber) + '条の「' + art.kpiLabel + '」（現在値 ' + String(evalSummary.weakestValue) + '）をはじめ統治が機能不全に陥っています。直ちに再編が必要です。';
+      }
+
+      // Build the SVOO formula reference line for the weakest article
+      function buildSvooDirective(evalSummary) {
+        const art = evalSummary.weakestArticle;
+        return '重点指摘条項（第' + String(art.articleNumber) + '条 SVOO構文）：主語S「' + art.subjectS + '」が、間接目的語O_1「' + art.indirectO1 + '」へ、直接目的語O_2「' + art.directO2 + '」を' + art.verbV + '。';
+      }
+
+      // Render the 9 Articles SVOO table rows
+      function renderSvooTable() {
+        const tbody = document.getElementById('svooTableBody');
+        if (!tbody) {
+          return;
+        }
+        while (tbody.firstChild) {
+          tbody.removeChild(tbody.firstChild);
+        }
+
+        let i = 0;
+        while (i < ARTICLES.length) {
+          const art = ARTICLES[i];
+          const tr = document.createElement('tr');
+
+          const tdNum = document.createElement('td');
+          tdNum.className = 'svoo-col-num';
+          tdNum.textContent = String(art.articleNumber);
+
+          const tdS = document.createElement('td');
+          tdS.className = 'svoo-col-s';
+          tdS.textContent = art.subjectS;
+
+          const tdV = document.createElement('td');
+          tdV.textContent = art.verbV;
+
+          const tdO1 = document.createElement('td');
+          tdO1.textContent = art.indirectO1;
+
+          const tdO2 = document.createElement('td');
+          tdO2.textContent = art.directO2;
+
+          const tdKpi = document.createElement('td');
+          tdKpi.className = 'svoo-col-kpi';
+          tdKpi.textContent = art.kpiLabel;
+
+          tr.appendChild(tdNum);
+          tr.appendChild(tdS);
+          tr.appendChild(tdV);
+          tr.appendChild(tdO1);
+          tr.appendChild(tdO2);
+          tr.appendChild(tdKpi);
+
+          tbody.appendChild(tr);
+          i = i + 1;
+        }
+      }
+
+      // Render the 3 division cards and their KPI sliders
+      function renderDivisionCards() {
+        const grid = document.getElementById('divisionsGrid');
+        if (!grid) {
+          return;
+        }
+        while (grid.firstChild) {
+          grid.removeChild(grid.firstChild);
+        }
+
+        let d = 0;
+        while (d < DIVISIONS.length) {
+          const divObj = DIVISIONS[d];
+          const isActive = Boolean(state.active[divObj.code]);
+
+          const card = document.createElement('section');
+          card.className = isActive ? 'paper-card division-card' : 'paper-card division-card is-absent';
+          card.setAttribute('aria-label', divObj.title + '部門カード');
+
+          const upper = document.createElement('div');
+
+          // Card Header
+          const head = document.createElement('div');
+          head.className = 'division-head';
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'division-title-row';
+
+          const h2 = document.createElement('h2');
+          h2.className = 'division-title';
+          h2.textContent = divObj.title;
+
+          const keyBadge = document.createElement('span');
+          keyBadge.className = 'division-key-badge';
+          keyBadge.textContent = divObj.code;
+
+          titleRow.appendChild(h2);
+          titleRow.appendChild(keyBadge);
+
+          const equivP = document.createElement('p');
+          equivP.className = 'division-equiv';
+          equivP.textContent = divObj.rankEquiv;
+
+          const subP = document.createElement('p');
+          subP.className = 'division-sub';
+          subP.textContent = divObj.subtitle;
+
+          head.appendChild(titleRow);
+          head.appendChild(equivP);
+          head.appendChild(subP);
+          upper.appendChild(head);
+
+          // KPI Sliders Stack
+          const stack = document.createElement('div');
+          stack.className = 'kpi-stack';
+
+          let k = 0;
+          while (k < divObj.articles.length) {
+            const art = divObj.articles[k];
+            const currentVal = state.scores[divObj.code][k];
+            const rawPt = currentVal - 1;
+
+            const kpiBox = document.createElement('div');
+            kpiBox.className = 'kpi-box';
+
+            const articleTag = document.createElement('span');
+            articleTag.className = 'kpi-article-tag';
+            articleTag.textContent = '第' + String(art.articleNumber) + '条｜' + art.indirectO1 + ' → ' + art.directO2;
+
+            const topRow = document.createElement('div');
+            topRow.className = 'kpi-top-row';
+
+            const label = document.createElement('label');
+            const sliderId = 'rng_' + divObj.code + '_' + String(k);
+            label.className = 'kpi-title';
+            label.setAttribute('for', sliderId);
+            label.textContent = art.kpiLabel;
+
+            const chip = document.createElement('span');
+            chip.id = 'chip_' + divObj.code + '_' + String(k);
+            chip.className = 'kpi-score-chip';
+            chip.textContent = '入力 ' + String(currentVal) + '（素点 ' + String(rawPt) + '）';
+
+            topRow.appendChild(label);
+            topRow.appendChild(chip);
+
+            const slider = document.createElement('input');
+            slider.type = 'range';
+            slider.id = sliderId;
+            slider.className = 'ledger-slider';
+            slider.min = '1';
+            slider.max = '5';
+            slider.step = '1';
+            slider.value = String(currentVal);
+
+            (function (codeCopy, idxCopy) {
+              slider.addEventListener('input', function (event) {
+                const nextVal = parseInt(event.target.value, 10);
+                state.scores[codeCopy][idxCopy] = Number(nextVal);
+                refreshAllCalculations();
+              });
+            })(divObj.code, k);
+
+            const ticks = document.createElement('div');
+            ticks.className = 'slider-ticks';
+            let t = 1;
+            while (t <= 5) {
+              const tick = document.createElement('span');
+              tick.textContent = String(t);
+              ticks.appendChild(tick);
+              t = t + 1;
+            }
+
+            kpiBox.appendChild(articleTag);
+            kpiBox.appendChild(topRow);
+            kpiBox.appendChild(slider);
+            kpiBox.appendChild(ticks);
+            stack.appendChild(kpiBox);
+
+            k = k + 1;
+          }
+
+          upper.appendChild(stack);
+          card.appendChild(upper);
+
+          // Card Footer
+          const foot = document.createElement('div');
+          foot.className = 'division-foot';
+
+          const scoreCol = document.createElement('div');
+
+          const rawSpan = document.createElement('span');
+          rawSpan.id = 'raw_' + divObj.code;
+          rawSpan.className = 'raw-points-label';
+          rawSpan.textContent = '素点合計：6 / 12 点';
+
+          const convSpan = document.createElement('span');
+          convSpan.id = 'conv_' + divObj.code;
+          convSpan.className = 'converted-points-label';
+          convSpan.textContent = '50.0 点';
+
+          scoreCol.appendChild(rawSpan);
+          scoreCol.appendChild(convSpan);
+
+          const rankPill = document.createElement('span');
+          rankPill.id = 'rank_' + divObj.code;
+          rankPill.className = 'rank-pill rank-D';
+          rankPill.textContent = 'D';
+
+          foot.appendChild(scoreCol);
+          foot.appendChild(rankPill);
+          card.appendChild(foot);
+
+          grid.appendChild(card);
+          d = d + 1;
+        }
+      }
+
+      // Recalculate and update all UI readouts
+      function refreshAllCalculations() {
+        const evalMap = new Object();
+        let totalScoreSum = 0;
+
+        let d = 0;
+        while (d < DIVISIONS.length) {
+          const divObj = DIVISIONS[d];
+          const summary = evaluateDivision(divObj);
+          evalMap[divObj.code] = summary;
+          totalScoreSum = totalScoreSum + summary.convertedScore;
+
+          const vals = state.scores[divObj.code];
+          let k = 0;
+          while (k < vals.length) {
+            const v = vals[k];
+            const pt = v - 1;
+            const chipEl = document.getElementById('chip_' + divObj.code + '_' + String(k));
+            const rngEl = document.getElementById('rng_' + divObj.code + '_' + String(k));
+            if (chipEl) {
+              chipEl.textContent = '入力 ' + String(v) + '（素点 ' + String(pt) + '）';
+            }
+            if (rngEl && rngEl.value !== String(v)) {
+              rngEl.value = String(v);
+            }
+            k = k + 1;
+          }
+
+          const rawEl = document.getElementById('raw_' + divObj.code);
+          const convEl = document.getElementById('conv_' + divObj.code);
+          const rankEl = document.getElementById('rank_' + divObj.code);
+
+          if (rawEl) {
+            rawEl.textContent = '素点合計：' + String(summary.rawSum) + ' / 12 点';
+          }
+          if (convEl) {
+            convEl.textContent = formatScoreText(summary.convertedScore) + ' 点';
+          }
+          if (rankEl) {
+            rankEl.textContent = summary.rank;
+            rankEl.className = 'rank-pill rank-' + summary.rank;
+          }
+
+          d = d + 1;
+        }
+
+        // Update overall average across 3 divisions
+        const avgScore = totalScoreSum / DIVISIONS.length;
+        const avgRank = determineRank(avgScore);
+        const overallScoreEl = document.getElementById('overallScoreDisplay');
+        const overallRankEl = document.getElementById('overallRankDisplay');
+
+        if (overallScoreEl) {
+          overallScoreEl.textContent = formatScoreText(avgScore) + ' 点';
+        }
+        if (overallRankEl) {
+          overallRankEl.textContent = avgRank;
+          overallRankEl.className = 'rank-pill rank-' + avgRank;
+        }
+
+        // Update priority order & Lead Opinion Leader advisory output
+        const priorityList = state.reversePriority
+          ? new Array(DIVISIONS[2], DIVISIONS[1], DIVISIONS[0])
+          : new Array(DIVISIONS[0], DIVISIONS[1], DIVISIONS[2]);
+
+        const activeNames = new Array();
+        let leadSummary = null;
+
+        let p = 0;
+        while (p < priorityList.length) {
+          const item = priorityList[p];
+          if (state.active[item.code]) {
+            activeNames.push(item.title);
+            if (leadSummary === null) {
+              leadSummary = evalMap[item.code];
+            }
+          }
+          p = p + 1;
+        }
+
+        const btnPriority = document.getElementById('btnTogglePriority');
+        if (btnPriority) {
+          const modeLabel = state.reversePriority
+            ? '総監補 → 副総監 → 総監'
+            : '総監 → 副総監 → 総監補';
+          btnPriority.textContent = '助言優先順位を切替（現在：' + modeLabel + '）';
+        }
+
+        const orderEl = document.getElementById('opinionOrderDisplay');
+        const adviceEl = document.getElementById('opinionAdviceDisplay');
+        const svooEl = document.getElementById('opinionSvooDisplay');
+
+        if (orderEl && adviceEl && svooEl) {
+          if (activeNames.length === 0 || leadSummary === null) {
+            orderEl.textContent = '有効な助言優先順位：なし（全官職が不在）';
+            adviceEl.textContent = '参謀本部の全官職が不在状態です。少なくとも1つの官職を有効にして筆頭ご意見番を指定してください。';
+            svooEl.textContent = '重点指摘条項：対象官職なし';
+          } else {
+            orderEl.textContent = '有効な助言優先順位：' + activeNames.join(' → ');
+            adviceEl.textContent = buildLeaderAdvice(leadSummary);
+            svooEl.textContent = buildSvooDirective(leadSummary);
+          }
+        }
+      }
+
+      // Set all 9 sliders to a uniform value (1..5)
+      function applyUniformPreset(val) {
+        let d = 0;
+        while (d < DIVISIONS.length) {
+          const code = DIVISIONS[d].code;
+          let k = 0;
+          while (k < 3) {
+            state.scores[code][k] = Number(val);
+            k = k + 1;
+          }
+          d = d + 1;
+        }
+        refreshAllCalculations();
+      }
+
+      // Bind DOM event listeners
+      function bindEvents() {
+        const p1 = document.getElementById('btnPreset1');
+        const p3 = document.getElementById('btnPreset3');
+        const p4 = document.getElementById('btnPreset4');
+        const p5 = document.getElementById('btnPreset5');
+
+        if (p1) {
+          p1.addEventListener('click', function () {
+            applyUniformPreset(1);
+          });
+        }
+        if (p3) {
+          p3.addEventListener('click', function () {
+            applyUniformPreset(3);
+          });
+        }
+        if (p4) {
+          p4.addEventListener('click', function () {
+            applyUniformPreset(4);
+          });
+        }
+        if (p5) {
+          p5.addEventListener('click', function () {
+            applyUniformPreset(5);
+          });
+        }
+
+        const chkChief = document.getElementById('chkChief');
+        const chkDeputy = document.getElementById('chkDeputyChief');
+        const chkAssistant = document.getElementById('chkAssistantChief');
+
+        if (chkChief) {
+          chkChief.addEventListener('change', function (event) {
+            state.active.chief = Boolean(event.target.checked);
+            renderDivisionCards();
+            refreshAllCalculations();
+          });
+        }
+        if (chkDeputy) {
+          chkDeputy.addEventListener('change', function (event) {
+            state.active.deputyChief = Boolean(event.target.checked);
+            renderDivisionCards();
+            refreshAllCalculations();
+          });
+        }
+        if (chkAssistant) {
+          chkAssistant.addEventListener('change', function (event) {
+            state.active.assistantChief = Boolean(event.target.checked);
+            renderDivisionCards();
+            refreshAllCalculations();
+          });
+        }
+
+        const btnPriority = document.getElementById('btnTogglePriority');
+        if (btnPriority) {
+          btnPriority.addEventListener('click', function () {
+            state.reversePriority = Boolean(!state.reversePriority);
+            refreshAllCalculations();
+          });
+        }
+
+        const btnTable = document.getElementById('btnToggleTable');
+        const tableWrap = document.getElementById('svooTableWrapper');
+        if (btnTable && tableWrap) {
+          btnTable.addEventListener('click', function () {
+            state.tableCollapsed = Boolean(!state.tableCollapsed);
+            if (state.tableCollapsed) {
+              tableWrap.className = 'table-scroll-wrap is-hidden';
+              btnTable.textContent = '設計表を表示する';
+            } else {
+              tableWrap.className = 'table-scroll-wrap';
+              btnTable.textContent = '設計表を折りたたむ';
+            }
+          });
+        }
+      }
+
+      // Initialize application
+      renderSvooTable();
+      renderDivisionCards();
+      bindEvents();
+      refreshAllCalculations();
+    })();
+  </script>
+</body>
+</html>
